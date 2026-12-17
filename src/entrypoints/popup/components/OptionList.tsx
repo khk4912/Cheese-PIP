@@ -65,11 +65,6 @@ const ADVANCED_OPTIONS: ToggleOptionConfig[] = [
     label: 'MP4 우선 저장',
     description: '영상 녹화 시 브라우저가 지원하는 경우 MP4(AAC)로 녹화합니다.',
   },
-  {
-    key: 'highFrameRateRec',
-    label: '고프레임 녹화',
-    description: '영상 녹화 시 최대 60fps로 녹화합니다.',
-  },
 ]
 
 function ToggleOptions({ configs }: { configs: ToggleOptionConfig[] }) {

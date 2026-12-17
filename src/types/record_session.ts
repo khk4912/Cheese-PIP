@@ -10,7 +10,6 @@ export interface RecordingOptions {
   streamInfo: StreamInfo
   videoBitsPerSecond: number
   preferMP4: boolean
-  highFPS: boolean
 }
 
 export interface RecordingResult {

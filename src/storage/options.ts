@@ -8,7 +8,6 @@ export interface BooleanOptions {
   seek: boolean
   screenshot: boolean
   screenshotPreview: boolean
-  highFrameRateRec: boolean
   preferMP4: boolean
   preferHQ: boolean
   autoPIP: boolean
@@ -32,7 +31,6 @@ export const DEFAULT_OPTIONS: CheesePIPOptions = {
   seek: false,
   screenshot: true,
   screenshotPreview: true,
-  highFrameRateRec: false,
   preferMP4: false,
   videoBitsPerSecond: 4000000,
   preferHQ: false,

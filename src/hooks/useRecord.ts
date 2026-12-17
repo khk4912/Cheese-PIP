@@ -13,7 +13,7 @@ export function useRecord() {
   const videoRef = useRef<HTMLVideoElement | null>(null)
 
   const { options } = useOptions()
-  const { fastRec, highFrameRateRec, videoBitsPerSecond, preferMP4 } = options
+  const { fastRec, videoBitsPerSecond, preferMP4 } = options
 
   const startRecording = async () => {
     if (sessionRef.current) return
@@ -27,7 +27,6 @@ export function useRecord() {
       streamInfo: getStreamInfo(document),
       videoBitsPerSecond,
       preferMP4,
-      highFPS: highFrameRateRec,
     })
     sessionRef.current = session
 
@@ -75,7 +74,6 @@ export function useRecord() {
   return {
     status,
     fastRec,
-    highFrameRateRec,
     videoRef,
     sessionRef,
     toggle,
