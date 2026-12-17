@@ -1,4 +1,4 @@
-import { recordingSourceKey, type RecordingMessage, type RecordingSource } from '@/types/message'
+import { recordingPortName } from '@/types/message'
 import type { RecordingResult } from '@/types/record_session'
 
 export async function receiveRecording(): Promise<RecordingResult> {
@@ -12,27 +12,39 @@ export async function receiveRecording(): Promise<RecordingResult> {
     throw new Error('녹화 결과 주소가 올바르지 않아요.')
   }
 
-  const result = await browser.tabs
-    .sendMessage(tabId, { type: 'recording:get', id } satisfies RecordingMessage, { frameId })
-    .catch(() => {
-      throw new Error('녹화 결과를 가져오는 중에 오류가 발생했어요.')
-    })
-  if (!(result?.blob instanceof Blob) || !result.blob.size) {
-    throw new Error('녹화 결과가 올바르지 않아요.')
-  }
+  return new Promise<RecordingResult>((resolve, reject) => {
+    const port = browser.tabs.connect(tabId, { name: recordingPortName, frameId })
+    const disconnected = () => {
+      if (browser.runtime.lastError) console.warn(browser.runtime.lastError.message)
+      reject(new Error('녹화 결과를 가져오는 중에 오류가 발생했어요.'))
+    }
 
-  await retainRecording({ id, tabId, frameId }).catch(console.warn)
-  return result
-}
+    const receive = (result: RecordingResult) => {
+      port.onMessage.removeListener(receive)
+      port.onDisconnect.removeListener(disconnected)
 
-async function retainRecording(source: RecordingSource) {
-  const resultTab = await browser.tabs.getCurrent()
-  if (resultTab?.id === undefined) return
+      if (!(result?.blob instanceof Blob) || !result.blob.size) {
+        port.disconnect()
+        reject(new Error('녹화 결과가 올바르지 않아요.'))
+        return
+      }
 
-  await browser.storage.session.set({ [recordingSourceKey(resultTab.id)]: source })
-  await browser.tabs.sendMessage(
-    source.tabId,
-    { type: 'recording:received', id: source.id } satisfies RecordingMessage,
-    { frameId: source.frameId }
-  )
+      window.addEventListener(
+        'pagehide',
+        event => {
+          port.disconnect()
+          if (event.persisted) {
+            window.addEventListener('pageshow', () => void receiveRecording().catch(console.warn), {
+              once: true,
+            })
+          }
+        },
+        { once: true }
+      )
+      resolve(result)
+    }
+
+    port.onDisconnect.addListener(disconnected)
+    port.onMessage.addListener(receive)
+  })
 }

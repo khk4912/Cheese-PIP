@@ -1,23 +1,32 @@
-import type { RecordingMessage } from '@/types/message'
+import { recordingPortName, type RecordingMessage } from '@/types/message'
 import type { RecordingResult } from '@/types/record_session'
 import { downloadBlob } from './download'
 
-const results = new Map<string, { result: RecordingResult; timer?: number }>()
-const ttl = 5 * 60_000
+type RecordingPort = ReturnType<typeof browser.tabs.connect>
+interface RecordingEntry {
+  result: RecordingResult
+  ports: Set<RecordingPort>
+  timer?: number
+}
+
+const results = new Map<string, RecordingEntry>()
+const initialTimeout = 5 * 60_000
+const reconnectTimeout = 60_000
 
 function release(id: string) {
   const entry = results.get(id)
   if (!entry) return
 
-  window.clearTimeout(entry.timer)
   results.delete(id)
+  window.clearTimeout(entry.timer)
+  for (const port of entry.ports) port.disconnect()
 }
 
 export async function openRecordingResult(result: RecordingResult) {
   const id = crypto.randomUUID()
-  const timer = window.setTimeout(() => release(id), ttl)
+  const timer = window.setTimeout(() => release(id), initialTimeout)
 
-  results.set(id, { result, timer })
+  results.set(id, { result, timer, ports: new Set() })
 
   try {
     const opened = await browser.runtime.sendMessage({
@@ -37,37 +46,44 @@ export async function openRecordingResult(result: RecordingResult) {
 
 export function registerRecordingResults() {
   const resultPage = browser.runtime.getURL('/result.html')
-  const listener: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (
-    message: RecordingMessage,
-    sender,
-    respond
-  ) => {
-    if (sender.id !== browser.runtime.id) return
-    if (message?.type === 'recording:release') {
-      if (sender.tab) return
-      release(message.id)
-      respond(true)
+  const listener = (port: RecordingPort) => {
+    if (port.name !== recordingPortName) return
+
+    const sender = port.sender
+    if (sender?.id !== browser.runtime.id || !sender?.url?.startsWith(resultPage + '?')) {
+      port.disconnect()
       return
     }
 
-    if (!sender.url?.startsWith(resultPage + '?')) return
-
-    const entry = results.get(message.id)
-    if (message.type === 'recording:get') {
-      respond(entry?.result ?? null)
-    } else if (message.type === 'recording:received') {
-      if (entry) {
-        window.clearTimeout(entry.timer)
-        entry.timer = undefined
-      }
-      respond(Boolean(entry))
+    const id = new URL(sender.url).searchParams.get('id')
+    const entry = id && results.get(id)
+    if (!entry) {
+      port.disconnect()
+      return
     }
+
+    try {
+      port.postMessage(entry.result)
+    } catch (error) {
+      port.disconnect()
+      console.error(error)
+      return
+    }
+
+    window.clearTimeout(entry.timer)
+    entry.timer = undefined
+    entry.ports.add(port)
+
+    port.onDisconnect.addListener(() => {
+      if (!entry.ports.delete(port) || entry.ports.size || !results.has(id)) return
+      entry.timer = window.setTimeout(() => release(id), reconnectTimeout)
+    })
   }
 
-  browser.runtime.onMessage.addListener(listener)
+  browser.runtime.onConnect.addListener(listener)
 
   return () => {
-    browser.runtime.onMessage.removeListener(listener)
+    browser.runtime.onConnect.removeListener(listener)
     for (const id of results.keys()) release(id)
   }
 }

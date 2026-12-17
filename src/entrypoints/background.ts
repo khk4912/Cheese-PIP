@@ -1,27 +1,6 @@
-import { recordingSourceKey, type RecordingMessage, type RecordingSource } from '@/types/message'
-
-async function releaseRecording(resultTabId: number) {
-  const key = recordingSourceKey(resultTabId)
-  const stored = await browser.storage.session.get(key)
-  const source = stored[key] as RecordingSource | undefined
-  if (!source) return
-
-  try {
-    await browser.tabs.sendMessage(
-      source.tabId,
-      { type: 'recording:release', id: source.id } satisfies RecordingMessage,
-      { frameId: source.frameId }
-    )
-  } finally {
-    await browser.storage.session.remove(key)
-  }
-}
+import type { RecordingMessage } from '@/types/message'
 
 export default defineBackground(() => {
-  browser.tabs.onRemoved.addListener(tabId => {
-    void releaseRecording(tabId).catch(console.warn)
-  })
-
   browser.runtime.onMessage.addListener((message: RecordingMessage, sender, respond) => {
     if (message?.type !== 'recording:open') return
 
