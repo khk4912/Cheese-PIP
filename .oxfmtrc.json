@@ -13,9 +13,5 @@
     "dist-firefox/**",
     "build/**",
     "node_modules/**"
-  ],
-  "sortTailwindcss": {
-    "functions": ["cn"],
-    "stylesheet": "./src/assets/tailwind.css"
-  }
+  ]
 }

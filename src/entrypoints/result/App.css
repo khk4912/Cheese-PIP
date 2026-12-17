@@ -1,0 +1,55 @@
+.result {
+  max-width: 64rem;
+  margin: auto;
+  padding: 2.5rem 1.5rem;
+}
+.result-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.result h1,
+.result h2 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.result-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  background: black;
+}
+.result-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.result-info {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.result-info h2 {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.result-info p {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: #9f9fa9;
+}
+.result-download {
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--chzzk-green);
+  color: black;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.result-download:hover {
+  filter: brightness(0.9);
+}

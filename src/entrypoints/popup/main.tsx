@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 
 import App from './App.tsx'
-import './style.css'
+import '@/assets/base.css'
 
 import { OptionProvider } from '@/providers/OptionProvider.tsx'
 

@@ -1,4 +1,4 @@
-import { cn } from '@/utils/cn'
+import { clsx } from 'clsx'
 
 type CheeseButtonBaseProps = {
   title: string
@@ -20,7 +20,7 @@ export function CheeseButtonBase({
       aria-label={title}
       disabled={disabled}
       style={disabled ? { cursor: 'not-allowed', opacity: 0.4 } : undefined}
-      className={cn(
+      className={clsx(
         'pzp-button pzp-pc-setting-button pzp-pc__setting-button pzp-pc-ui-button',
         className
       )}

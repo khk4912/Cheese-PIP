@@ -26,7 +26,7 @@ function ShortcutDialog({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialogRef}
       aria-labelledby="shortcuts-title"
-      className="m-auto w-[calc(100%_-_32px)] max-w-72 rounded-xl border border-white/10 bg-[var(--chzzk-bg)] p-4 tracking-tight text-zinc-50 backdrop:bg-black/65"
+      className="shortcut-dialog"
       onCancel={event => {
         event.preventDefault()
         if (editing) cancelEditing()
@@ -44,17 +44,15 @@ function ShortcutDialog({ onClose }: { onClose: () => void }) {
           close()
       }}
     >
-      <div className="flex items-center justify-between">
-        <h2 id="shortcuts-title" className="text-lg font-semibold text-white">
-          단축키 설정
-        </h2>
+      <div className="shortcut-header">
+        <h2 id="shortcuts-title">단축키 설정</h2>
 
         <button
           type="button"
           aria-label="단축키 설정 닫기"
           disabled={isSaving}
           onClick={close}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-500 hover:bg-white/5 hover:text-white disabled:opacity-40"
+          className="shortcut-close"
         >
           <svg
             aria-hidden="true"
@@ -70,20 +68,18 @@ function ShortcutDialog({ onClose }: { onClose: () => void }) {
           </svg>
         </button>
       </div>
-      <div className="mt-3 grid gap-1">
+      <div className="shortcut-list">
         {bindings.map(binding => (
-          <div key={binding} className="flex min-h-10 items-center gap-3">
-            <span className="flex-1 text-base text-zinc-200">{labels[binding]}</span>
-            <span className="min-w-5 text-center text-xs text-zinc-500">
-              {keyBindings[binding]}
-            </span>
+          <div key={binding} className="shortcut-row">
+            <span className="shortcut-label">{labels[binding]}</span>
+            <span className="shortcut-key">{keyBindings[binding]}</span>
             <button
               type="button"
               aria-label={`${labels[binding]} 단축키 변경`}
               aria-pressed={editing === binding}
               aria-disabled={isSaving}
               aria-describedby="shortcuts-error"
-              className="min-w-12 cursor-pointer rounded-md bg-white/5 px-2 py-1.5 text-xs text-zinc-300 transition-colors hover:bg-white/10 focus-visible:outline-chzzk-green aria-pressed:text-chzzk-green"
+              className="shortcut-edit"
               onClick={() => startEditing(binding)}
               onBlur={() => {
                 if (editing === binding) cancelEditing()
@@ -95,10 +91,7 @@ function ShortcutDialog({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </div>
-      <output
-        id="shortcuts-error"
-        className="mt-2 block text-[0.7rem] break-keep text-red-400 empty:hidden"
-      >
+      <output id="shortcuts-error" className="shortcut-error">
         {error}
       </output>
     </dialog>

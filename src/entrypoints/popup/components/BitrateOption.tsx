@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { cn } from '@/utils/cn'
 import { useOptions } from '@/hooks/useOptions'
 import { OptionRow } from './OptionRow'
 
@@ -57,7 +56,7 @@ export function BitrateOption({ label, description }: BitrateOptionProps) {
   return (
     <OptionRow label={label} description={description}>
       <div
-        className="flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/5 pr-1 pl-1 transition-colors focus-within:border-chzzk-green"
+        className="bitrate"
         onBlur={e => {
           if (!e.currentTarget.contains(e.relatedTarget)) {
             void commitValue()
@@ -71,11 +70,7 @@ export function BitrateOption({ label, description }: BitrateOptionProps) {
           step="any"
           inputMode="decimal"
           aria-label={`${label} (Mbps)`}
-          className={cn(
-            'number-input w-9 min-w-0 bg-transparent py-1',
-            'text-center text-[0.8rem] leading-[var(--text-sm--line-height)] text-white',
-            'outline-none'
-          )}
+          className="number-input"
           value={inputValue}
           onChange={e => {
             setDraftValue(e.target.value)
@@ -89,10 +84,10 @@ export function BitrateOption({ label, description }: BitrateOptionProps) {
             }
           }}
         />
-        <span aria-hidden="true" className="pointer-events-none text-[0.65rem] text-zinc-400">
+        <span aria-hidden="true" className="bitrate-unit">
           Mbps
         </span>
-        <div className="flex flex-col">
+        <div className="bitrate-steps">
           {([1, -1] as const).map(direction => (
             <button
               key={direction}
@@ -103,7 +98,6 @@ export function BitrateOption({ label, description }: BitrateOptionProps) {
                   ? Number(inputValue) >= MAX_BITRATE_MBPS
                   : Number(inputValue) <= MIN_BITRATE_MBPS
               }
-              className="flex h-4 w-5 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-white/10 hover:text-white focus-visible:text-white focus-visible:outline focus-visible:outline-chzzk-green disabled:opacity-30"
               onClick={() => adjustValue(direction)}
             >
               <svg

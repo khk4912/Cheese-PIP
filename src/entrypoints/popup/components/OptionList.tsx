@@ -87,27 +87,25 @@ function ToggleOptions({ configs }: { configs: ToggleOptionConfig[] }) {
 
 export function OptionList() {
   return (
-    <main className="w-full flex-row items-center tracking-tight text-zinc-50">
-      <div className="mt-3 grid gap-6 rounded-2xl border border-white/10 px-4 py-4">
+    <main className="options">
+      <div className="basic-options">
         <ToggleOptions configs={BASIC_OPTIONS} />
       </div>
 
-      <details className="advanced-options mt-3 overflow-hidden rounded-2xl border border-white/10">
-        <summary className="cursor-pointer px-4 py-4">
-          <div className="flex items-start justify-between gap-4">
-            <p className="text-base font-semibold text-white">고급 옵션</p>
-            <span className="advanced-options-chevron mt-1 shrink-0 text-xs text-zinc-400 transition-transform">
-              ▼
-            </span>
+      <details className="advanced-options">
+        <summary>
+          <div className="advanced-heading">
+            <p className="option-label">고급 옵션</p>
+            <span className="advanced-options-chevron">▼</span>
           </div>
-          <p className="mt-2 text-[0.7rem] break-keep whitespace-pre-line text-zinc-300">
+          <p className="advanced-description">
             고급 옵션은 확장 프로그램의 작동 방식을 크게 변경하고, 이로 인해 문제가 발생할 수
             있습니다.{'\n'}
             옵션을 변경한 후 정상적으로 작동하는지 확인해주세요.
           </p>
         </summary>
 
-        <div className="grid gap-6 border-t border-white/10 px-4 py-4">
+        <div className="advanced-list">
           <ToggleOptions configs={ADVANCED_OPTIONS} />
           <BitrateOption
             label="녹화 비트레이트"
