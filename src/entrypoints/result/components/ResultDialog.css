@@ -1,0 +1,14 @@
+.result-dialog {
+  width: min(var(--dialog-width, 18rem), 100% - 2rem);
+  margin: auto;
+  padding: 1.125rem 1.5rem 1.5rem;
+  border: 1px solid #37393e;
+  border-radius: 0.875rem;
+  background: var(--chzzk-bg);
+  color: #f6f7f8;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 25%);
+}
+
+.result-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}

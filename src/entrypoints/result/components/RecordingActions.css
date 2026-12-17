@@ -1,9 +1,49 @@
-.result-actions {
+.result-actions,
+.result-group {
   display: grid;
   justify-items: center;
   text-align: center;
 }
 
+.result-actions {
+  gap: 1.75rem;
+}
+
+.result-group {
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.result-actions [role='alert'] {
+  color: #ffa39e;
+}
+
+.result-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.625rem;
+}
+
 .result-actions > .result-button {
   width: 6.5rem;
+}
+
+@media (max-width: 28rem) {
+  .result-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 21rem);
+  }
+
+  .result-actions {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .result-buttons {
+    grid-template-columns: 1fr;
+    max-width: 12rem;
+  }
 }

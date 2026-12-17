@@ -1,6 +1,11 @@
-import type { RefObject } from 'react'
-import { Download } from 'lucide-react'
+import { useState, type RefObject } from 'react'
+import type { EditJob } from '@/types/conversion'
+import { Download, Scissors, Split } from 'lucide-react'
+
+import { useConversion } from '../useConversion'
 import type { RecordingResult } from '@/types/record_session'
+import { ConversionProgress } from './ConversionProgress'
+import { RecordingEditor } from './RecordingEditor'
 import { ResultButton } from './ResultButton'
 import './RecordingActions.css'
 
@@ -10,12 +15,49 @@ interface RecordingActionsProps {
   result: RecordingResult
 }
 
-export function RecordingActions({ url, result }: RecordingActionsProps) {
+export function RecordingActions({ url, result, videoRef }: RecordingActionsProps) {
+  const { fileName } = result
+  const [editor, setEditor] = useState<EditJob['mode'] | null>(null)
+  const { mode, duration, progress, error, convert } = useConversion(result)
+  function edit(next: EditJob['mode'] | null) {
+    if (next) videoRef.current?.pause()
+    setEditor(next)
+    convert(next && !duration ? { mode: 'duration' } : null)
+  }
+
   return (
     <div className="result-actions">
-      <ResultButton icon={<Download />} href={url} download={result.fileName}>
+      {editor && (
+        <RecordingEditor
+          mode={editor}
+          duration={duration}
+          url={url}
+          error={error}
+          onClose={() => edit(null)}
+          onSubmit={job => {
+            setEditor(null)
+            convert(job)
+          }}
+        />
+      )}
+      <ResultButton icon={<Download />} href={url} download={fileName}>
         다운로드
       </ResultButton>
+
+      <section className="result-group">
+        <div className="result-buttons">
+          <ResultButton icon={<Scissors />} onClick={() => edit('trim')}>
+            자르고 다운로드
+          </ResultButton>
+          <ResultButton icon={<Split />} onClick={() => edit('split')}>
+            분할 다운로드
+          </ResultButton>
+        </div>
+      </section>
+      {mode && mode !== 'duration' && (
+        <ConversionProgress progress={progress} onCancel={() => convert(null)} />
+      )}
+      {!editor && error && <p role="alert">{error}</p>}
     </div>
   )
 }
