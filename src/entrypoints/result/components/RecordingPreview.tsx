@@ -7,7 +7,7 @@ export function RecordingPreview({
 }: {
   url: string
   title: string
-  videoRef: Ref<HTMLVideoElement>
+  videoRef?: Ref<HTMLVideoElement>
 }) {
   const [previewFailed, setPreviewFailed] = useState(false)
   if (previewFailed) {
