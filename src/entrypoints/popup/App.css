@@ -23,8 +23,7 @@
   flex-shrink: 0;
   object-fit: contain;
 }
-.popup-header h1,
-.shortcut-header h2 {
+.popup-header h1 {
   font-size: 1.125rem;
   line-height: 1.75rem;
   letter-spacing: -0.025em;
@@ -276,11 +275,11 @@
 .shortcut-dialog {
   margin: auto;
   width: calc(100% - 32px);
-  max-width: 18rem;
+  max-width: 15.5rem;
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 0.75rem;
   background: var(--chzzk-bg);
-  padding: 1rem;
+  padding: 0.75rem 0.875rem;
 }
 .shortcut-dialog::backdrop {
   background: rgb(0 0 0 / 65%);
@@ -291,9 +290,11 @@
   justify-content: space-between;
 }
 .shortcut-header h2 {
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 650;
 }
 .shortcut-close {
+  margin-right: -0.375rem;
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 0.375rem;
@@ -303,35 +304,39 @@
 }
 .shortcut-list {
   display: grid;
-  gap: 0.25rem;
-  margin-top: 0.75rem;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
 }
 .shortcut-row {
   display: flex;
   align-items: center;
-  min-height: 2.5rem;
-  gap: 0.75rem;
+  min-height: 2rem;
+  gap: 0.5rem;
 }
 .shortcut-label {
   flex: 1;
-  font-size: 1rem;
+  font-size: 0.8125rem;
   color: #e4e4e7;
 }
 .shortcut-key {
-  min-width: 1.25rem;
+  min-width: 1.375rem;
+  line-height: 1.25rem;
+  border-radius: 0.3125rem;
+  border: 1px solid #393b40;
   text-align: center;
-  color: #71717b;
+  color: #c0c2ca;
 }
 .shortcut-edit {
-  min-width: 3rem;
+  min-width: 2.75rem;
   border-radius: 0.375rem;
-  padding: 0.375rem 0.5rem;
+  padding: 0.3125rem 0.5rem;
   color: #d4d4d8;
 }
 .shortcut-edit:focus-visible {
   outline-color: var(--chzzk-green);
 }
 .shortcut-edit[aria-pressed='true'] {
+  background: rgb(0 255 163 / 10%);
   color: var(--chzzk-green);
 }
 .shortcut-error {
