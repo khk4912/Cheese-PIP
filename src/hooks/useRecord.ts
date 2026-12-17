@@ -1,59 +1,74 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOptions } from './useOptions'
 import type { RecordingSession } from '@/types/record_session'
+import { MediaRecorderSession } from '@/utils/record_sesions/mediarecorder'
+import { downloadBlob } from '@/utils/download'
 
 type RecordingStatus = 'recording' | 'stopped'
 
 export function useRecord() {
   const [status, setStatus] = useState<RecordingStatus>('stopped')
-
   const sessionRef = useRef<RecordingSession | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
 
   const { options } = useOptions()
-  const { fastRec, highFrameRateRec } = options
+  const { fastRec, highFrameRateRec, videoBitsPerSecond, preferMP4 } = options
 
-  const startRecording = useCallback(function _startRecord() {
+  const startRecording = async () => {
+    if (sessionRef.current) return
+
     const video = document.querySelector<HTMLVideoElement>(
       'video.webplayer-internal-video:not(.knife-preview video)'
     )
-
     if (!video) return
 
-    setStatus('recording')
-    videoRef.current = video
-  }, [])
+    const session = new MediaRecorderSession(video, {
+      streamInfo: getStreamInfo(document),
+      videoBitsPerSecond,
+      preferMP4,
+      highFPS: highFrameRateRec,
+    })
+    sessionRef.current = session
 
-  const stopRecording = useCallback(function _stopRecord() {
-    videoRef.current?.removeEventListener('ended', _stopRecord)
-    videoRef.current = null
+    try {
+      await session.start()
+      if (sessionRef.current === session) {
+        videoRef.current = video
+        setStatus('recording')
+      }
 
-    setStatus('stopped')
-
-    const recorder = sessionRef.current
-    if (recorder?.status === 'recording') {
-      void recorder.stop().catch(console.error)
+      const result = await session.finished
+      if (fastRec) {
+        downloadBlob(result.blob, result.fileName)
+      } else {
+        console.log(result)
+      }
+    } finally {
+      if (sessionRef.current === session) {
+        sessionRef.current = null
+        videoRef.current = null
+        setStatus('stopped')
+      }
     }
-  }, [])
+  }
 
-  // Unmounting Cleanup
   useEffect(() => {
     return () => {
-      videoRef.current?.removeEventListener('ended', stopRecording)
-      void sessionRef.current?.dispose()
-
+      const session = sessionRef.current
       sessionRef.current = null
       videoRef.current = null
+      void session?.dispose().catch(console.error)
     }
-  }, [stopRecording])
+  }, [])
 
   const toggle = () => {
-    if (status === 'recording') {
-      stopRecording()
+    const session = sessionRef.current
+    if (session) {
+      void session.stop().catch(console.error)
       return
     }
 
-    startRecording()
+    void startRecording().catch(console.error)
   }
 
   return {

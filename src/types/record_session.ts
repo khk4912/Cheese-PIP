@@ -22,7 +22,8 @@ export interface RecordingResult {
 
 export interface RecordingSession {
   readonly status: RecordingStatus
+  readonly finished: Promise<RecordingResult>
   start(): Promise<void>
-  stop(): Promise<RecordingResult>
+  stop(): Promise<void>
   dispose(): Promise<void>
 }

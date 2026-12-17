@@ -18,7 +18,7 @@ export class MediaRecorderSession implements RecordingSession {
   #options: RecordingOptions
 
   #mediaRecorder?: MediaRecorder
-  #recordingPromise?: Promise<RecordingResult | Error>
+  #recordingPromise?: Promise<RecordingResult>
 
   status: RecordingStatus = 'idle'
 
@@ -56,49 +56,76 @@ export class MediaRecorderSession implements RecordingSession {
     }
   }
 
-  #waitForResult(recorder: MediaRecorder, startedAt: number): Promise<RecordingResult | Error> {
-    return new Promise(resolve => {
-      let blob: Blob | undefined
+  get finished(): Promise<RecordingResult> {
+    if (!this.#recordingPromise) throw new Error('Recording has not started')
+    return this.#recordingPromise
+  }
 
-      const cleanup = () => {
-        recorder.ondataavailable = null
-        recorder.onstop = null
-        recorder.onerror = null
+  #waitForResult(recorder: MediaRecorder, startedAt: number): Promise<RecordingResult> {
+    return new Promise((resolve, reject) => {
+      const chunks: Blob[] = []
+      let failure: Error | undefined
+      const controller = new AbortController()
+      const { signal } = controller
+      const video = this.#video
+      const tracks = recorder.stream.getTracks()
+      const path = location.pathname
+      const source = video.currentSrc
+      const requestStop = () => this.#requestStop()
 
-        recorder.stream.getTracks().forEach(track => track.stop())
+      video.addEventListener('ended', requestStop, { signal })
+      video.addEventListener('emptied', requestStop, { signal })
+      recorder.stream.addEventListener('removetrack', requestStop, { signal })
+      for (const track of tracks) {
+        track.addEventListener('ended', requestStop, { signal })
       }
 
+      const timer = window.setInterval(() => {
+        if (!video.isConnected || location.pathname !== path || video.currentSrc !== source) {
+          requestStop()
+        }
+      }, 500)
+
       recorder.ondataavailable = event => {
-        if (event.data.size > 0) blob = event.data
+        if (event.data.size > 0) chunks.push(event.data)
       }
 
       recorder.onerror = event => {
-        cleanup()
-        this.status = 'failed'
-        resolve(
+        this.status = 'stopping'
+        failure =
           'error' in event && event.error instanceof Error
             ? event.error
             : new Error('Recording failed')
-        )
       }
 
       recorder.onstop = () => {
-        cleanup()
-        if (!blob) {
+        window.clearInterval(timer)
+        controller.abort()
+        recorder.ondataavailable = null
+        recorder.onstop = null
+        recorder.onerror = null
+        tracks.forEach(track => track.stop())
+        this.#mediaRecorder = undefined
+
+        if (!chunks.length) {
           this.status = 'failed'
-          resolve(new Error('No recording data'))
+          reject(failure ?? new Error('No recording data'))
           return
         }
 
+        if (failure) console.warn(failure)
+        const blob = new Blob(chunks, { type: chunks[0]?.type || recorder.mimeType })
         const { streamInfo } = this.#options
         const extension = (blob.type || recorder.mimeType).startsWith('video/mp4') ? 'mp4' : 'webm'
 
         this.status = 'stopped'
+        const durationMs = Date.now() - startedAt
+
         resolve({
           blob,
           streamInfo,
-          durationMs: Date.now() - startedAt,
-          fileName: `${streamInfo.streamerName}_${startedAt}.${extension}`,
+          durationMs,
+          fileName: `${streamInfo.streamerName}_${(durationMs / 1000).toFixed(2)}s.${extension}`,
         })
       }
     })
@@ -112,24 +139,13 @@ export class MediaRecorderSession implements RecordingSession {
     if (recorder.state !== 'inactive') recorder.stop()
   }
 
-  async stop(): Promise<RecordingResult> {
-    if (!this.#recordingPromise) throw new Error('Recording has not started')
-
+  async stop(): Promise<void> {
     this.#requestStop()
-    const result = await this.#recordingPromise
-
-    if (result instanceof Error) throw result
-    return result
   }
 
   async dispose(): Promise<void> {
-    if (!this.#recordingPromise) return
     this.#requestStop()
-
     await this.#recordingPromise
-
-    this.#mediaRecorder = undefined
-    this.#recordingPromise = undefined
   }
 
   get mediaRecorder() {
