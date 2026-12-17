@@ -1,3 +1,4 @@
+import { sanitizeFileName } from '@/utils/download'
 import type {
   RecordingSession,
   RecordingResult,
@@ -125,7 +126,9 @@ export class MediaRecorderSession implements RecordingSession {
           blob,
           streamInfo,
           durationMs,
-          fileName: `${streamInfo.streamerName}_${(durationMs / 1000).toFixed(2)}s.${extension}`,
+          fileName: sanitizeFileName(
+            `${streamInfo.streamerName}_${(durationMs / 1000).toFixed(2)}s.${extension}`
+          ),
         })
       }
     })
