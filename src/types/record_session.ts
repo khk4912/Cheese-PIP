@@ -10,11 +10,12 @@ export interface RecordingOptions {
   streamInfo: StreamInfo
   videoBitsPerSecond: number
   preferMP4: boolean
+  highFPS: boolean
 }
 
 export interface RecordingResult {
+  blob: Blob
   fileName: string
-  writtenBytes: number
   streamInfo: StreamInfo
   durationMs: number
 }

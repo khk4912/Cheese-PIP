@@ -1,31 +1,59 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useOptions } from './useOptions'
+import type { RecordingSession } from '@/types/record_session'
 
 type RecordingStatus = 'recording' | 'stopped'
 
 export function useRecord() {
   const [status, setStatus] = useState<RecordingStatus>('stopped')
 
-  const recorderRef = useRef<MediaRecorder | null>(null)
+  const sessionRef = useRef<RecordingSession | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
 
   const { options } = useOptions()
   const { fastRec, highFrameRateRec } = options
 
-  // Unmounting Cleanup
-  useEffect(() => {
-    return () => {
-      const recorder = recorderRef.current
-      if (recorder && recorder.state !== 'inactive') {
-        recorder.stop()
-      }
-      recorderRef.current = null
+  const startRecording = useCallback(function _startRecord() {
+    const video = document.querySelector<HTMLVideoElement>(
+      'video.webplayer-internal-video:not(.knife-preview video)'
+    )
+
+    if (!video) return
+
+    setStatus('recording')
+    videoRef.current = video
+  }, [])
+
+  const stopRecording = useCallback(function _stopRecord() {
+    videoRef.current?.removeEventListener('ended', _stopRecord)
+    videoRef.current = null
+
+    setStatus('stopped')
+
+    const recorder = sessionRef.current
+    if (recorder?.status === 'recording') {
+      void recorder.stop().catch(console.error)
     }
   }, [])
 
-  // TODO: 실제 녹화 연결 시 video ended 이벤트에서 녹화를 종료합니다.
+  // Unmounting Cleanup
+  useEffect(() => {
+    return () => {
+      videoRef.current?.removeEventListener('ended', stopRecording)
+      void sessionRef.current?.dispose()
+
+      sessionRef.current = null
+      videoRef.current = null
+    }
+  }, [stopRecording])
+
   const toggle = () => {
-    setStatus(current => (current === 'recording' ? 'stopped' : 'recording'))
+    if (status === 'recording') {
+      stopRecording()
+      return
+    }
+
+    startRecording()
   }
 
   return {
@@ -33,7 +61,7 @@ export function useRecord() {
     fastRec,
     highFrameRateRec,
     videoRef,
-    recorderRef,
+    sessionRef,
     toggle,
   }
 }
