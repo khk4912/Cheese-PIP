@@ -1,31 +1,15 @@
-import { useId, useRef, useState } from 'react'
-import {
-  ArrowLeft,
-  Crop,
-  Download,
-  RotateCcw,
-  Scissors,
-  Split,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft, Crop, RotateCcw, Scissors, Split, Volume2, VolumeX, X } from 'lucide-react'
 import type { CropRectangle } from 'mediabunny'
-import type { EditJob } from '@/types/conversion'
-import { ResultButton } from '../components/ResultButton'
+import type { EditorProps } from '../components/RecordingEditor'
+import { roundTime, useRange } from './useRange'
+import { DownloadButton } from '../components/ResultButton'
 import { ResultDialog } from '../components/ResultDialog'
 import { CropPreview } from './CropPreview'
 import { Timeline } from './Timeline'
 import './VideoEditor.css'
 
-interface VideoEditorProps {
-  url: string
-  strip: string
-  duration: number
-  error: string
-  onClose: () => void
-  onSubmit: (job: EditJob) => void
-}
+type VideoEditorProps = EditorProps & { strip: string }
 
 const ratios = [
   [16, 9],
@@ -33,6 +17,7 @@ const ratios = [
   [1, 1],
   [4, 3],
 ] as const
+
 const even = (n: number) => Math.floor(n / 2) * 2
 
 export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: VideoEditorProps) {
@@ -41,38 +26,41 @@ export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: 
 
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [crop, setCrop] = useState<CropRectangle | null>(null)
-  const [start, setStart] = useState('0')
-  const [end, setEnd] = useState<string>()
+
   const [split, setSplit] = useState('none')
-  const [interval, setIntervalSeconds] = useState('')
   const [markers, setMarkers] = useState<number[]>([])
+
   const [muted, setMuted] = useState(false)
 
-  const from = Number(start)
-  const to = Number(end ?? duration)
-  const valid = start !== '' && from >= 0 && from < to && to <= duration
+  const { from, to, valid, times, intervalInput, createCuts, onTrim, resetRange } = useRange(
+    duration,
+    { split: split === 'interval' }
+  )
 
-  const length = Number((to - from).toFixed(3))
-  const seconds = Number(interval)
-
-  const repeat = valid && Number.isInteger(seconds) && seconds >= 1 && seconds < length
-  const cuts =
-    split === 'manual'
-      ? markers.filter(t => t > from && t < to)
-      : split === 'interval' && repeat
-        ? Array.from({ length: Math.ceil(length / seconds) - 1 }, (_, i) =>
-            Number((from + seconds * (i + 1)).toFixed(3))
-          )
-        : []
-
+  const cuts = split === 'manual' ? markers.filter(t => t > from && t < to) : createCuts()
   const ready = valid && (split === 'none' || cuts.length > 0)
-  const current = () => Math.min(duration, Number((videoRef.current?.currentTime ?? 0).toFixed(3)))
+  const mode = cuts.length ? 'split' : 'trim'
 
   const dimensions = crop ?? size
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!ready) return
+
+    videoRef.current?.pause()
+    onSubmit({ mode, start: from, end: to, crop: crop ?? undefined, muted, cuts })
+  }
+
+  function addMarker() {
+    const t = Math.min(duration, roundTime(videoRef.current?.currentTime ?? 0))
+    if (t > from && t < to && !markers.includes(t))
+      setMarkers([...markers, t].sort((a, b) => a - b))
+  }
 
   function preset(a: number, b: number) {
     const unit = even(Math.min(size.width / a, size.height / b))
     if (!unit) return
+
     const width = a * unit,
       height = b * unit
     setCrop({
@@ -84,64 +72,30 @@ export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: 
   }
 
   function reset() {
-    setStart('0')
-    setEnd(undefined)
+    resetRange()
     setCrop(null)
     setMuted(false)
     setSplit('none')
-    setIntervalSeconds('')
     setMarkers([])
+
     if (videoRef.current) {
       videoRef.current.pause()
       videoRef.current.currentTime = 0
     }
   }
 
-  function timeField(label: string, value: string, change: (value: string) => void) {
-    return (
-      <div className="studio-time">
-        <label>
-          {label}
-          <input
-            type="number"
-            required
-            min={0}
-            step={0.001}
-            max={duration}
-            value={value}
-            onChange={event => change(event.target.value)}
-          />
-        </label>
-      </div>
-    )
-  }
-
   function message() {
     if (!duration) return '영상 길이 확인 중'
     if (!valid) return '시작과 종료 시간을 확인해 주세요.'
     if (split === 'manual' && !cuts.length) return '재생선을 옮겨 분할점을 추가하세요.'
-    if (split === 'interval' && !repeat) return '구간보다 짧은 정수로 입력하세요.'
+    if (split === 'interval' && !ready) return '구간보다 짧은 정수로 입력하세요.'
     if (cuts.length) return `MP4 ${cuts.length + 1}개 · 여러 파일 다운로드를 허용해 주세요.`
     return null
   }
 
   return (
     <ResultDialog className="video-editor" titleId={id} onCancel={onClose}>
-      <form
-        onSubmit={event => {
-          event.preventDefault()
-          if (!ready) return
-          videoRef.current?.pause()
-          onSubmit({
-            mode: cuts.length ? 'split' : 'trim',
-            start: from,
-            end: to,
-            crop: crop ?? undefined,
-            muted,
-            cuts,
-          })
-        }}
-      >
+      <form onSubmit={submit}>
         <header className="studio-header">
           <button
             type="button"
@@ -155,9 +109,7 @@ export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: 
           <button type="button" className="studio-reset" aria-label="전체 초기화" onClick={reset}>
             <RotateCcw /> <span>초기화</span>
           </button>
-          <ResultButton icon={<Download />} variant="primary" type="submit" disabled={!ready}>
-            다운로드
-          </ResultButton>
+          <DownloadButton disabled={!ready} />
         </header>
         <div className="studio-canvas">
           <CropPreview
@@ -175,10 +127,7 @@ export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: 
               <Scissors />
               구간
             </h3>
-            <div className="studio-times">
-              {timeField('시작', start, setStart)}
-              {timeField('종료', end ?? String(duration), setEnd)}
-            </div>
+            <div className="studio-times">{times}</div>
             {!valid && !error && <output>{message()}</output>}
           </section>
           <section>
@@ -225,26 +174,9 @@ export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: 
                 <option value="interval">일정 간격</option>
                 <option value="manual">직접 지정</option>
               </select>
-              {split === 'interval' && (
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  placeholder="간격 (초)"
-                  aria-label="분할 간격 (초)"
-                  value={interval}
-                  onChange={event => setIntervalSeconds(event.target.value)}
-                />
-              )}
+              {split === 'interval' && intervalInput}
               {split === 'manual' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const t = current()
-                    if (t > from && t < to && !markers.includes(t))
-                      setMarkers([...markers, t].sort((a, b) => a - b))
-                  }}
-                >
+                <button type="button" onClick={addMarker}>
                   + 분할점 추가
                 </button>
               )}
@@ -290,14 +222,7 @@ export function VideoEditor({ url, strip, duration, error, onClose, onSubmit }: 
             start={valid ? from : 0}
             end={valid ? to : duration}
             cuts={cuts}
-            onTrim={(edge, time) => {
-              if (!valid) {
-                setStart('0')
-                setEnd(undefined)
-              }
-              if (edge === 'start') setStart(String(time))
-              else setEnd(String(time))
-            }}
+            onTrim={onTrim}
           />
         )}
       </form>

@@ -132,17 +132,15 @@ body:has(.video-editor[open]) {
 .studio-time {
   min-width: 0;
   flex: 1;
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 .studio-time,
 .split-options input,
 .split-options select {
   max-width: 9.75rem;
-}
-.studio-time label {
-  display: grid;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: 0.75rem;
 }
 .studio-inspector :is(input, select),
 .studio-inspector .split-options button {

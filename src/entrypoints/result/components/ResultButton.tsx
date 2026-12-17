@@ -1,40 +1,20 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { Download } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import './ResultButton.css'
 
-type ResultButtonProps = {
-  icon?: ReactNode
-  children: ReactNode
-  title?: string
-  variant?: 'primary' | 'secondary'
-} & (
-  | { href: string; download: string }
-  | Pick<ComponentProps<'button'>, 'disabled' | 'onClick' | 'type'>
-)
+type ButtonProps = ComponentProps<'button'>
 
-export function ResultButton({ icon, children, variant, ...props }: ResultButtonProps) {
-  const styleProps = {
-    className: 'result-button',
-    'data-variant': variant ?? ('href' in props ? 'primary' : 'secondary'),
-  }
+export function ResultButton({ type = 'button', ...props }: ButtonProps) {
+  const variant = type === 'submit' ? 'primary' : 'secondary'
 
-  const content = (
-    <>
-      {icon}
-      {children}
-    </>
-  )
+  return <button type={type} className="result-button" data-variant={variant} {...props} />
+}
 
-  if ('href' in props) {
-    return (
-      <a {...styleProps} {...props}>
-        {content}
-      </a>
-    )
-  }
-
+export function DownloadButton({ disabled }: Pick<ButtonProps, 'disabled'>) {
   return (
-    <button type="button" {...styleProps} {...props}>
-      {content}
-    </button>
+    <ResultButton type="submit" disabled={disabled}>
+      <Download />
+      다운로드
+    </ResultButton>
   )
 }

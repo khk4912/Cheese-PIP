@@ -95,29 +95,13 @@ export function Timeline({ videoRef, strip, duration, start, end, cuts, onTrim }
     <section className="edit-timeline" aria-label="타임라인">
       <div className="timeline-clock">
         <div>
-          <button
-            type="button"
-            title="시작점으로"
-            aria-label="시작점으로"
-            onClick={() => seek(start)}
-          >
-            <SkipBack />
-          </button>
-          <button
-            type="button"
-            aria-label={playing ? '일시 정지' : '선택 구간 재생'}
+          <Control label="시작점으로" icon={SkipBack} onClick={() => seek(start)} />
+          <Control
+            label={playing ? '일시 정지' : '선택 구간 재생'}
+            icon={playing ? Pause : Play}
             onClick={toggle}
-          >
-            {playing ? <Pause /> : <Play />}
-          </button>
-          <button
-            type="button"
-            title="종료점으로"
-            aria-label="종료점으로"
-            onClick={() => seek(end)}
-          >
-            <SkipForward />
-          </button>
+          />
+          <Control label="종료점으로" icon={SkipForward} onClick={() => seek(end)} />
         </div>
         <span>
           {time(position)} <em>/ {time(duration)}</em>
@@ -173,5 +157,15 @@ export function Timeline({ videoRef, strip, duration, start, end, cuts, onTrim }
         </div>
       </div>
     </section>
+  )
+}
+
+type ControlProps = { label: string; icon: typeof Play; onClick: () => void }
+
+function Control({ label, icon: Icon, onClick }: ControlProps) {
+  return (
+    <button type="button" title={label} aria-label={label} onClick={onClick}>
+      <Icon />
+    </button>
   )
 }

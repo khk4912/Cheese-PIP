@@ -10,6 +10,14 @@ import { RecordingEditor } from './RecordingEditor'
 import { ResultButton } from './ResultButton'
 import './RecordingActions.css'
 
+const editors = [
+  ['trim', Scissors, '자르고 다운로드'],
+  ['split', Split, '분할 다운로드'],
+  ['edit', Pencil, '편집하고 다운로드'],
+] as const
+
+type Editor = (typeof editors)[number][0]
+
 interface RecordingActionsProps {
   videoRef: RefObject<HTMLVideoElement | null>
   url: string
@@ -20,15 +28,17 @@ export function RecordingActions({ url, result, videoRef }: RecordingActionsProp
   const { blob, fileName } = result
   const isMp4 = blob.type.startsWith('video/mp4') || /\.mp4$/i.test(fileName)
 
-  const [editor, setEditor] = useState<EditJob['mode'] | 'edit' | null>(null)
+  const [editor, setEditor] = useState<Editor | null>(null)
   const { mode, duration, strip, progress, error, convert } = useConversion(result)
+
   const modes = isMp4
     ? (['gif', 'webp'] as const)
     : (['copy', 'compatible', 'gif', 'webp'] as const)
 
-  function edit(next: EditJob['mode'] | 'edit' | null) {
+  function edit(next: Editor | null) {
     if (next) videoRef.current?.pause()
     setEditor(next)
+
     convert(
       next && (!duration || (next === 'edit' && !strip))
         ? { mode: 'duration', thumbnails: next === 'edit' }
@@ -36,35 +46,25 @@ export function RecordingActions({ url, result, videoRef }: RecordingActionsProp
     )
   }
 
+  function submit(job: EditJob) {
+    setEditor(null)
+    convert(job)
+  }
+
+  const editorProps = { url, duration, error, onClose: () => edit(null) }
+
   return (
     <div className="result-actions">
       {editor === 'edit' ? (
-        <VideoEditor
-          url={url}
-          duration={duration}
-          strip={strip}
-          error={error}
-          onClose={() => edit(null)}
-          onSubmit={convert}
-        />
+        <VideoEditor {...editorProps} strip={strip} onSubmit={convert} />
       ) : (
-        editor && (
-          <RecordingEditor
-            mode={editor}
-            duration={duration}
-            url={url}
-            error={error}
-            onClose={() => edit(null)}
-            onSubmit={job => {
-              setEditor(null)
-              convert(job)
-            }}
-          />
-        )
+        editor && <RecordingEditor {...editorProps} mode={editor} onSubmit={submit} />
       )}
-      <ResultButton icon={<Download />} href={url} download={fileName}>
+
+      <a className="result-button" data-variant="primary" href={url} download={fileName}>
+        <Download />
         다운로드
-      </ResultButton>
+      </a>
 
       <section className="result-group">
         <h2>변환 후 다운로드</h2>
@@ -76,15 +76,12 @@ export function RecordingActions({ url, result, videoRef }: RecordingActionsProp
           ))}
         </div>
         <div className="result-buttons">
-          <ResultButton icon={<Scissors />} onClick={() => edit('trim')}>
-            자르고 다운로드
-          </ResultButton>
-          <ResultButton icon={<Split />} onClick={() => edit('split')}>
-            분할 다운로드
-          </ResultButton>
-          <ResultButton icon={<Pencil />} onClick={() => edit('edit')}>
-            편집하고 다운로드
-          </ResultButton>
+          {editors.map(([key, Icon, label]) => (
+            <ResultButton key={key} onClick={() => edit(key)}>
+              <Icon />
+              {label}
+            </ResultButton>
+          ))}
         </div>
       </section>
       {mode && mode !== 'duration' && (
