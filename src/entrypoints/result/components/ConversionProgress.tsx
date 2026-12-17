@@ -15,8 +15,18 @@ export function ConversionProgress({ progress, onCancel }: ConversionProgressPro
   return (
     <ResultDialog className="conversion-progress" titleId={titleId} onCancel={onCancel}>
       <header>
-        <strong id={titleId}>변환 중</strong>
-        <span aria-hidden="true">{percent}%</span>
+        <div
+          style={{
+            display: 'flex',
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <strong id={titleId}>변환 중</strong>
+          <span aria-hidden="true">{percent}%</span>
+        </div>
+
         <button type="button" aria-label="변환 취소" title="변환 취소" onClick={onCancel}>
           <X size={16} aria-hidden="true" />
         </button>
