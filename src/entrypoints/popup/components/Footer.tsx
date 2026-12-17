@@ -16,9 +16,9 @@ export function Footer() {
         </PopupButton>
       </div>
       <p>
-        Made with ❤️ by
+        Made with ❤️ by{' '}
         <a href="https://github.com/khk4912" target="_blank" rel="noopener noreferrer">
-          <span> kosame</span>
+          <span>kosame</span>
         </a>
         <span> | </span>
         <a href="https://github.com/khk4912/Cheese-PIP" target="_blank" rel="noopener noreferrer">
