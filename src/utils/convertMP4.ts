@@ -1,5 +1,6 @@
 import {
   BlobSource,
+  type CropRectangle,
   BufferTarget,
   Conversion,
   Input,
@@ -30,7 +31,9 @@ export async function convertMp4(
   input: Input,
   mode: MP4Mode | 'edit',
   onProgress: Progress,
-  trim?: { start: number; end: number }
+  trim?: { start: number; end: number },
+  crop?: CropRectangle,
+  muted = false
 ) {
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: false }), target })
@@ -38,14 +41,16 @@ export async function convertMp4(
     input,
     output,
     trim,
-    ...(mode === 'edit' && { copy: false as const }),
+    ...(mode === 'edit' && { copy: false as const, video: { crop }, audio: { discard: muted } }),
     ...(mode === 'copy' && { copy: { mode: 'forced' as const, shiftTolerance: Infinity } }),
     ...(mode === 'compatible' && { video: { codec: 'avc' }, audio: { codec: 'aac' } }),
   })
 
   if (
     !conversion.isValid ||
-    conversion.discardedTracks.length ||
+    conversion.discardedTracks.some(
+      ({ track, reason }) => !(muted && track.isAudioTrack() && reason === 'discarded_by_user')
+    ) ||
     !conversion.utilizedTracks.some(track => track.isVideoTrack())
   ) {
     throw new Error('Cannot preserve all recording tracks')
@@ -64,29 +69,29 @@ export async function editRecording(
   save: (blob: Blob, suffix: string) => void
 ) {
   const { offset, duration } = await recordingBounds(input)
-  if (job.mode === 'trim') {
-    const { start, end } = job
-    if (!(start >= 0 && start < end && end <= duration)) throw new Error('Invalid trim range')
-    const blob = await convertMp4(input, 'edit', onProgress, {
-      start: offset + start,
-      end: offset + end,
-    })
-    save(blob, `_trim_${start}-${end}.mp4`)
-    return
+  const { start, end, crop, cuts } = job
+  const boundaries = [start, ...cuts, end]
+  if (
+    !(start >= 0 && end <= duration) ||
+    boundaries.some((t, i) => !Number.isFinite(t) || (i > 0 && t <= boundaries[i - 1]!))
+  ) {
+    throw new Error('Invalid edit range')
   }
 
-  const { interval } = job
-  if (!(interval >= 1 && interval < duration)) throw new Error('Invalid interval')
-  const count = Math.ceil(duration / interval)
-  for (let i = 0; i < count; i++) {
-    const start = i * interval
-    const end = Math.min(start + interval, duration)
+  const range =
+    start === 0 && end === duration && (crop || cuts.length) ? '' : `_trim_${start}-${end}`
+  const suffix = (job.muted ? '_muted' : '') + (crop ? '_crop' : '') + range
+  for (let i = 0; i < boundaries.length - 1; i++) {
+    const from = boundaries[i]!
+    const to = boundaries[i + 1]!
     const blob = await convertMp4(
       input,
       'edit',
-      value => onProgress((start + value * (end - start)) / duration),
-      { start: offset + start, end: offset + end }
+      value => onProgress((from - start + value * (to - from)) / (end - start)),
+      { start: offset + from, end: offset + to },
+      crop,
+      job.muted
     )
-    save(blob, `_${i}.mp4`)
+    save(blob, `${suffix}${cuts.length ? '_' + i : ''}.mp4`)
   }
 }

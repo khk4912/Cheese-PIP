@@ -53,21 +53,13 @@
   }
 }
 
-@media (max-width: 28rem) {
+@media (max-width: 33rem) {
   .result-buttons:not(.result-formats) {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(100%, 21rem);
+    grid-template-columns: 14.625rem;
   }
 
   .result-actions {
     gap: 1.5rem;
-  }
-}
-
-@media (max-width: 24rem) {
-  .result-buttons:not(.result-formats) {
-    grid-template-columns: 1fr;
-    max-width: 12rem;
   }
 }

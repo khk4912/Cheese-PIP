@@ -75,7 +75,14 @@ export function RecordingEditor({ mode, duration, url, error, onClose, onSubmit 
           event.preventDefault()
           if (valid)
             onSubmit(
-              trim ? { mode: 'trim', start: from, end: to } : { mode: 'split', interval: seconds }
+              trim
+                ? { mode: 'trim', start: from, end: to, cuts: [] }
+                : {
+                    mode: 'split',
+                    start: 0,
+                    end: duration,
+                    cuts: Array.from({ length: count - 1 }, (_, index) => (index + 1) * seconds),
+                  }
             )
         }}
       >

@@ -16,6 +16,14 @@ export function useConversion({ blob, fileName }: RecordingResult) {
   const [job, setJob] = useState<ConversionJob | null>(null)
   const [progress, setProgress] = useState(0)
   const [duration, setDuration] = useState(0)
+
+  const [strip, setStrip] = useState('')
+  useEffect(
+    () => () => {
+      if (strip) URL.revokeObjectURL(strip)
+    },
+    [strip]
+  )
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -36,6 +44,9 @@ export function useConversion({ blob, fileName }: RecordingResult) {
       worker.onmessageerror = fail
       worker.onmessage = ({ data }: MessageEvent<ConversionResponse>) => {
         switch (data.type) {
+          case 'thumbnails':
+            setStrip(URL.createObjectURL(data.blob))
+            break
           case 'duration':
             setDuration(data.seconds)
             break
@@ -67,5 +78,5 @@ export function useConversion({ blob, fileName }: RecordingResult) {
     setJob(next)
   }
 
-  return { mode: job?.mode, duration, progress, error, convert }
+  return { mode: job?.mode, duration, strip, progress, error, convert }
 }

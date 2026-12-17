@@ -1,0 +1,165 @@
+.edit-timeline {
+  grid-area: timeline;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-clock {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0.375rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.timeline-clock div {
+  display: flex;
+  gap: 0.125rem;
+}
+.timeline-clock button {
+  width: 2rem;
+  height: 2rem;
+}
+.timeline-clock em {
+  font-style: normal;
+  color: var(--muted);
+  margin-left: 0.25rem;
+}
+.timeline-viewport {
+  padding: 0.875rem 1.5rem 1.75rem;
+  background: #141518;
+}
+.timeline-ruler {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  height: 1.875rem;
+  background: repeating-linear-gradient(to right, #42454a 0 1px, transparent 1px 2.5%) left bottom
+    6px/100% 5px no-repeat;
+}
+.timeline-ruler span {
+  color: var(--muted);
+}
+.timeline-track {
+  position: relative;
+  margin-inline: 0.375rem;
+  height: 3.75rem;
+  background: #2b3036;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+.timeline-track img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.timeline-track input[type='range'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.timeline-track:focus-within {
+  outline: 1px solid white;
+  outline-offset: 0.375rem;
+}
+.timeline-range {
+  position: absolute;
+  inset-block: 0;
+  border-block: 2px solid var(--chzzk-green);
+}
+.timeline-track i,
+.timeline-track b,
+.timeline-edge {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #ffca79;
+}
+.timeline-track i {
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: 0 0 3px #000;
+}
+.timeline-track i::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  z-index: 1;
+  transform: rotate(45deg);
+  background: #ffca79;
+  border: 1px solid #6b4616;
+}
+.timeline-track b {
+  inset-block: -4px;
+  background: white;
+  box-shadow: 0 0 3px #000;
+}
+.timeline-track b::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 6px;
+  border-radius: 2px;
+  background: white;
+}
+.timeline-edge {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  border-radius: 4px;
+  background: var(--chzzk-green);
+  cursor: ew-resize;
+}
+.timeline-edge::before {
+  content: '';
+  width: 2px;
+  height: 16px;
+  border-radius: 2px;
+  background: #085643;
+}
+.timeline-edge::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.timeline-ruler span {
+  font-size: 0.6875rem;
+}
+@media (max-width: 30rem) {
+  .timeline-ruler span:nth-child(even) {
+    display: none;
+  }
+}
+
+@media (max-width: 46rem) {
+  .timeline-clock {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+  .timeline-clock button {
+    width: 1.625rem;
+    height: 1.75rem;
+  }
+  .timeline-viewport {
+    padding: 0.5rem 1rem 1rem;
+  }
+  .timeline-track {
+    height: 2.75rem;
+  }
+  .edit-timeline {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 23rem) {
+  .timeline-clock em {
+    display: none;
+  }
+}
