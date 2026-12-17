@@ -23,10 +23,6 @@ export default defineConfig({
         resources: ['src/*', 'pages/*', 'assets/*', '*.html'],
         matches: ['<all_urls>'],
       },
-      {
-        resources: ['cheese-pip-rec-iframe.html'],
-        matches: ['https://chzzk.naver.com/*'],
-      },
     ],
     content_security_policy: {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
