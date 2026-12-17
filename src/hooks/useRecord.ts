@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useOptions } from './useOptions'
 import type { RecordingSession } from '@/types/record_session'
 import { MediaRecorderSession } from '@/utils/record_sesions/mediarecorder'
+import { openRecordingResult } from '@/utils/recordingResult'
 import { downloadBlob } from '@/utils/download'
 
 type RecordingStatus = 'recording' | 'stopped'
@@ -41,7 +42,7 @@ export function useRecord() {
       if (fastRec) {
         downloadBlob(result.blob, result.fileName)
       } else {
-        console.log(result)
+        await openRecordingResult(result)
       }
     } finally {
       if (sessionRef.current === session) {

@@ -17,6 +17,7 @@ export default defineConfig({
     action: {
       default_title: 'Cheese PIP',
     },
+    message_serialization: 'structured_clone',
     permissions: ['storage', 'downloads'],
     web_accessible_resources: [
       {
