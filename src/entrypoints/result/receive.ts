@@ -1,4 +1,4 @@
-import type { RecordingMessage } from '@/types/message'
+import { recordingSourceKey, type RecordingMessage, type RecordingSource } from '@/types/message'
 import type { RecordingResult } from '@/types/record_session'
 
 export async function receiveRecording(): Promise<RecordingResult> {
@@ -21,8 +21,18 @@ export async function receiveRecording(): Promise<RecordingResult> {
     throw new Error('녹화 결과가 올바르지 않아요.')
   }
 
-  void browser.tabs
-    .sendMessage(tabId, { type: 'recording:release', id } satisfies RecordingMessage, { frameId })
-    .catch(console.warn)
+  await retainRecording({ id, tabId, frameId }).catch(console.warn)
   return result
+}
+
+async function retainRecording(source: RecordingSource) {
+  const resultTab = await browser.tabs.getCurrent()
+  if (resultTab?.id === undefined) return
+
+  await browser.storage.session.set({ [recordingSourceKey(resultTab.id)]: source })
+  await browser.tabs.sendMessage(
+    source.tabId,
+    { type: 'recording:received', id: source.id } satisfies RecordingMessage,
+    { frameId: source.frameId }
+  )
 }

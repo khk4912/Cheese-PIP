@@ -45,9 +45,6 @@ function RecordingPreview({ result, url }: { result: RecordingResult; url: strin
           녹화본 다운로드
         </a>
       </div>
-      <p className="mt-6 text-sm text-zinc-400">
-        페이지를 새로고침하거나 닫기 전에 녹화본을 다운로드해 주세요.
-      </p>
     </>
   )
 }
