@@ -1,55 +1,91 @@
 .result {
-  max-width: 64rem;
+  width: min(100% - 4rem, 760px);
   margin: auto;
-  padding: 2.5rem 1.5rem;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-block: 2rem;
+  letter-spacing: -0.02em;
+  color: #f6f7f8;
 }
+
+.result::before,
+.result::after {
+  content: '';
+  flex: 2;
+}
+
+.result::after {
+  flex-grow: 3;
+}
+
+.result-header,
+.result-brand {
+  display: flex;
+  align-items: center;
+}
+
 .result-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-.result h1,
-.result h2 {
-  font-size: 1.25rem;
-  line-height: 1.4;
-}
-.result-video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 0.75rem;
-  background: black;
-}
-.result-details {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-  margin-top: 1.5rem;
 }
-.result-info {
-  flex: 1 1 16rem;
-  min-width: 0;
+
+.result-brand {
+  gap: 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.045em;
 }
-.result-info h2 {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+
+.result-video,
+.result-message {
+  width: 80%;
+
+  aspect-ratio: 16 / 9;
+  border-radius: 1rem;
+
+  margin-inline: auto;
+  margin-block: clamp(1.5rem, 4vh, 2.5rem);
+
+  background: black;
+  outline: 1px solid rgb(255 255 255 / 8%);
+  outline-offset: -1px;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
 }
-.result-info p {
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: #9f9fa9;
+
+.result-message {
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  word-break: keep-all;
+  background: #1c1e21;
+  color: #b6bbc3;
+  font-size: 0.9375rem;
 }
-.result-download {
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.5rem;
-  background: var(--chzzk-green);
-  color: black;
-  font-size: 1rem;
-  font-weight: 600;
+
+.result-message .error-description {
+  margin-top: 10px;
+  font-size: smaller;
 }
-.result-download:hover {
-  filter: brightness(0.9);
+
+.result-message :is(h1, strong) {
+  color: white;
+  font-size: 1.125rem;
+}
+
+.result-video:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+@media (max-width: 36rem) {
+  .result-brand {
+    font-size: 1.125rem;
+  }
+
+  .result-video,
+  .result-message {
+    border-radius: 0.75rem;
+  }
 }

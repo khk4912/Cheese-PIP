@@ -1,0 +1,9 @@
+.result-actions {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.result-actions > .result-button {
+  width: 6.5rem;
+}

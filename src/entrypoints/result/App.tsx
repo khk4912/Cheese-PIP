@@ -1,47 +1,52 @@
-import './App.css'
+import { useRef } from 'react'
 import type { RecordingResult } from '@/types/record_session'
+import { RecordingActions } from './components/RecordingActions'
+import { RecordingPreview } from './components/RecordingPreview'
+import './App.css'
+
+interface PreviewProps {
+  result: RecordingResult
+  url: string
+}
 
 interface Props {
-  recording?: { result: RecordingResult; url: string }
+  recording?: PreviewProps
   error?: string
 }
 
-function App({ recording, error }: Props) {
+export default function App({ recording, error }: Props) {
+  const videoRef = useRef<HTMLVideoElement>(null)
   return (
     <main className="result">
       <header className="result-header">
-        <img src="/icons/48.png" width="32" height="32" alt="" />
-        <h1>녹화 결과</h1>
+        <div className="result-brand">
+          <img src="/icons/128.png" width="40" height="40" alt="" />
+          {error ? '오류 발생' : '녹화 완료!'}
+        </div>
       </header>
       {error ? (
-        <p role="alert">{error}</p>
+        <section className="result-message" role="alert">
+          <div>
+            <h1>녹화 결과를 불러오는데 실패했어요</h1>
+            <p>{error}</p>
+          </div>
+          <p className="error-description">
+            현재 Cheese-PIP가 사용하는 Web API의 한계로, <br /> 너무 긴 영상을 녹화하거나, 녹화를
+            완료한 후 탭이 닫히면 불러오지 못할 수 있어요.
+          </p>
+        </section>
       ) : recording ? (
-        <RecordingPreview {...recording} />
+        <>
+          <RecordingPreview
+            videoRef={videoRef}
+            url={recording.url}
+            title={recording.result.streamInfo.streamTitle}
+          />
+          <RecordingActions videoRef={videoRef} {...recording} />
+        </>
       ) : (
-        <output>녹화본을 불러오는 중이에요.</output>
+        <output className="result-message">녹화 파일을 불러오고 있어요.</output>
       )}
     </main>
   )
 }
-
-function RecordingPreview({ result, url }: { result: RecordingResult; url: string }) {
-  const { streamInfo, fileName, blob } = result
-  return (
-    <>
-      <video className="result-video" src={url} controls playsInline />
-      <div className="result-details">
-        <div className="result-info">
-          <h2>{streamInfo.streamTitle}</h2>
-          <p>
-            {streamInfo.streamerName} · {(blob.size / 1024 ** 2).toFixed(1)} MB
-          </p>
-        </div>
-        <a className="result-download" href={url} download={fileName}>
-          녹화본 다운로드
-        </a>
-      </div>
-    </>
-  )
-}
-
-export default App
