@@ -1,9 +1,13 @@
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@font-face {
+  font-family: 'Wanted Sans';
+  src: url('/fonts/wanted-sans/WantedSansVariable.woff2') format('woff2');
+  font-weight: 400 1000;
+  font-display: swap;
+}
 
 html {
   font-family:
-    'Pretendard Variable',
-    Pretendard,
+    'Wanted Sans',
     -apple-system,
     BlinkMacSystemFont,
     system-ui,
@@ -38,6 +42,7 @@ html {
 }
 
 body {
+  font-family: inherit;
   margin: 0;
   min-width: 330px;
 }
