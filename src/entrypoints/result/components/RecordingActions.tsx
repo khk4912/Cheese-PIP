@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react'
 import type { EditJob } from '@/types/conversion'
 import { Download, Scissors, Split } from 'lucide-react'
 
-import { useConversion } from '../useConversion'
+import { formats, useConversion } from '../useConversion'
 import type { RecordingResult } from '@/types/record_session'
 import { ConversionProgress } from './ConversionProgress'
 import { RecordingEditor } from './RecordingEditor'
@@ -16,9 +16,15 @@ interface RecordingActionsProps {
 }
 
 export function RecordingActions({ url, result, videoRef }: RecordingActionsProps) {
-  const { fileName } = result
+  const { blob, fileName } = result
+  const isMp4 = blob.type.startsWith('video/mp4') || /\.mp4$/i.test(fileName)
+
   const [editor, setEditor] = useState<EditJob['mode'] | null>(null)
   const { mode, duration, progress, error, convert } = useConversion(result)
+  const modes = isMp4
+    ? (['gif', 'webp'] as const)
+    : (['copy', 'compatible', 'gif', 'webp'] as const)
+
   function edit(next: EditJob['mode'] | null) {
     if (next) videoRef.current?.pause()
     setEditor(next)
@@ -45,6 +51,14 @@ export function RecordingActions({ url, result, videoRef }: RecordingActionsProp
       </ResultButton>
 
       <section className="result-group">
+        <h2>변환 후 다운로드</h2>
+        <div className="result-buttons result-formats">
+          {modes.map(value => (
+            <ResultButton key={value} disabled={!!mode} onClick={() => convert({ mode: value })}>
+              {formats[value]}
+            </ResultButton>
+          ))}
+        </div>
         <div className="result-buttons">
           <ResultButton icon={<Scissors />} onClick={() => edit('trim')}>
             자르고 다운로드

@@ -10,6 +10,7 @@ import {
 } from 'mediabunny'
 import type { EditJob } from '@/types/conversion'
 
+export type MP4Mode = 'copy' | 'compatible'
 type Progress = (progress: number) => void
 
 export function openRecording(blob: Blob) {
@@ -25,10 +26,11 @@ export async function recordingBounds(input: Input) {
   return { offset, duration }
 }
 
-async function convertMp4(
+export async function convertMp4(
   input: Input,
+  mode: MP4Mode | 'edit',
   onProgress: Progress,
-  trim: { start: number; end: number }
+  trim?: { start: number; end: number }
 ) {
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: false }), target })
@@ -36,7 +38,9 @@ async function convertMp4(
     input,
     output,
     trim,
-    copy: false,
+    ...(mode === 'edit' && { copy: false as const }),
+    ...(mode === 'copy' && { copy: { mode: 'forced' as const, shiftTolerance: Infinity } }),
+    ...(mode === 'compatible' && { video: { codec: 'avc' }, audio: { codec: 'aac' } }),
   })
 
   if (
@@ -63,7 +67,7 @@ export async function editRecording(
   if (job.mode === 'trim') {
     const { start, end } = job
     if (!(start >= 0 && start < end && end <= duration)) throw new Error('Invalid trim range')
-    const blob = await convertMp4(input, onProgress, {
+    const blob = await convertMp4(input, 'edit', onProgress, {
       start: offset + start,
       end: offset + end,
     })
@@ -79,6 +83,7 @@ export async function editRecording(
     const end = Math.min(start + interval, duration)
     const blob = await convertMp4(
       input,
+      'edit',
       value => onProgress((start + value * (end - start)) / duration),
       { start: offset + start, end: offset + end }
     )
