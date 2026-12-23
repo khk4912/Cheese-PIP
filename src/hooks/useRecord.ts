@@ -12,7 +12,6 @@ export function useRecord() {
   const { options } = useOptions()
   const { fastRec, highFrameRateRec } = options
 
-  // Unmounting Cleanup
   useEffect(() => {
     return () => {
       const recorder = recorderRef.current
@@ -23,9 +22,17 @@ export function useRecord() {
     }
   }, [])
 
-  // TODO: 실제 녹화 연결 시 video ended 이벤트에서 녹화를 종료합니다.
   const toggle = () => {
-    setStatus(current => (current === 'recording' ? 'stopped' : 'recording'))
+    setStatus(prev => {
+      switch (prev) {
+        case 'stopped':
+          // Start recording
+          return 'recording'
+        case 'recording':
+          // Stop recording
+          return 'stopped'
+      }
+    })
   }
 
   return {
