@@ -23,6 +23,9 @@ export function useRecord() {
     const session = new MediaRecorderSession({
       video,
       frameRate: highFrameRateRec ? 60 : 30,
+      onEnded: () => {
+        if (recorderSessionRef.current === session) void stop()
+      },
     })
     recorderSessionRef.current = session
 
@@ -32,6 +35,7 @@ export function useRecord() {
     } catch (error) {
       if (recorderSessionRef.current !== session) return
       recorderSessionRef.current = null
+
       console.error(error)
     }
   }

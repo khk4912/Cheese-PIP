@@ -5,15 +5,17 @@ import type { Recorder, RecorderOptions } from './base'
 export class MediaRecorderSession implements Recorder {
   private readonly video: HTMLVideoElement
   private readonly frameRate: number
+  private readonly onEnded: () => void
 
   private recordSession?: Promise<{
     recorder: MediaRecorder
     result: Promise<RecordResult>
   }>
 
-  constructor({ video, frameRate }: RecorderOptions) {
+  constructor({ video, frameRate, onEnded }: RecorderOptions) {
     this.video = video
     this.frameRate = frameRate
+    this.onEnded = onEnded
   }
 
   async start() {
@@ -59,15 +61,22 @@ export class MediaRecorderSession implements Recorder {
         recorder.ondataavailable = ({ data }) => {
           if (data.size) chunks.push(data)
         }
-        recorder.onerror = reject
+        recorder.onerror = event => console.error(event)
         recorder.onstop = () => {
           releaseTracks()
-          resolve({
-            blob: new Blob(chunks, { type: 'video/webm' }),
-            streamInfo,
-            startedAt,
-            endedAt: performance.now(),
-          })
+
+          if (chunks.length) {
+            resolve({
+              blob: new Blob(chunks, { type: 'video/webm' }),
+              streamInfo,
+              startedAt,
+              endedAt: performance.now(),
+            })
+          } else {
+            reject(new Error('No data was recorded.'))
+          }
+
+          this.onEnded()
         }
       })
 
