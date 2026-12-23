@@ -10,6 +10,7 @@ function PlayerButtonsContainer({ children }: { children: React.ReactNode }) {
     id: 'cheese-pip-player-buttons',
     targetSelector: '.pzp-pc__bottom-buttons-right',
     position: 'prepend',
+    style: { display: 'contents' },
   })
 
   return portal && ReactDOM.createPortal(children, portal)

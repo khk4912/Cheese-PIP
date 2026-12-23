@@ -19,15 +19,15 @@ export function CheeseButtonBase({
       type="button"
       aria-label={title}
       disabled={disabled}
+      style={disabled ? { cursor: 'not-allowed', opacity: 0.4 } : undefined}
       className={cn(
-        'pzp-pc__setting-button pzp-button pzp-pc-ui-button',
-        disabled && 'cursor-not-allowed opacity-40',
+        'pzp-button pzp-pc-setting-button pzp-pc__setting-button pzp-pc-ui-button',
         className
       )}
       onClick={onClick}
     >
       <span className="pzp-button__tooltip pzp-button__tooltip--top">{title}</span>
-      <span className="pzp-ui-icon">{icon}</span>
+      <span className="pzp-ui-icon pzp-pc-setting-button__icon">{icon}</span>
     </button>
   )
 }
