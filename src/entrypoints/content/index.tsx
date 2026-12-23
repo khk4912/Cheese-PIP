@@ -1,3 +1,4 @@
+import '@/assets/tailwind-content.css'
 import { RenderUI } from './ui_entrypoint'
 
 const contentScript = defineContentScript({

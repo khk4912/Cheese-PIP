@@ -25,6 +25,7 @@ export function usePortal({ id, target, position }: PortalOptions) {
   const container = useMemo(() => {
     const div = document.createElement('div')
     div.id = id
+    div.dataset.cheesePortal = ''
     div.style.display = 'contents'
 
     return div

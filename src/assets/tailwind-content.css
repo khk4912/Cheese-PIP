@@ -1,0 +1,8 @@
+@import 'tailwindcss/theme.css' theme(reference inline);
+
+@source '../components';
+@source '../entrypoints/content';
+
+@scope ([data-cheese-portal]) {
+  @tailwind utilities source(none);
+}
