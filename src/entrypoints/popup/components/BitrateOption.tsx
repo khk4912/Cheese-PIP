@@ -73,7 +73,7 @@ export function BitrateOption({ label, description }: BitrateOptionProps) {
           aria-label={`${label} (Mbps)`}
           className={cn(
             'number-input w-9 min-w-0 bg-transparent py-1',
-            'text-center text-[0.8rem] leading-[var(--text-sm--line-height)] text-white',
+            'text-center text-[0.8rem] leading-(--text-sm--line-height) text-white',
             'outline-none'
           )}
           value={inputValue}
