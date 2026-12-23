@@ -7,7 +7,7 @@ export function Header() {
         className="h-12 w-12 shrink-0 object-contain"
       />
       <div className="min-w-0">
-        <h1 className="text-lg font-bold tracking-tight text-white">Cheese PIP</h1>
+        <h1 className="text-lg font-bold tracking-tight text-white">Cheese-PIP</h1>
         <span className="text-xs text-zinc-500">v{__APP_VERSION__}</span>
       </div>
     </header>
