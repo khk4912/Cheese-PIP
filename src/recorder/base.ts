@@ -2,11 +2,10 @@ import type { RecordResult } from './types'
 
 export interface RecorderOptions {
   video: HTMLVideoElement
-  fastRec: boolean
-  frameRate?: number
+  frameRate: number
 }
 
 export interface Recorder {
-  start(): void
+  start(): Promise<void>
   stop(): Promise<RecordResult>
 }

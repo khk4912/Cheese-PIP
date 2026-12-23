@@ -8,8 +8,8 @@ import { PipButton } from './pip/PipButton'
 
 export function PlayerButtonsRenderer() {
   const { options, isReady } = useOptions()
-
   const { toggle, status } = useRecord()
+
   const isRecording = status === 'recording'
 
   if (!isReady || !(options.rec || options.screenshot || options.pip)) {
