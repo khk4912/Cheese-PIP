@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useMemo } from 'react'
 import { useElementTarget } from './useElementTarget'
 
 /*
@@ -7,55 +7,47 @@ prepend: target의 첫 번째 자식 요소로 삽입
 append: target의 마지막 자식 요소로 삽입
 after: target의 다음 형제 요소로 삽입
 */
-type InsertPositions = 'before' | 'prepend' | 'append' | 'after'
+const positions = {
+  before: 'beforebegin',
+  prepend: 'afterbegin',
+  append: 'beforeend',
+  after: 'afterend',
+} as const
 
-interface UsePortalProps {
-  id?: string
-  targetSelector?: string
-  position?: InsertPositions
-  style?: React.CSSProperties
+export interface PortalOptions {
+  id: string
+  target: string
+  position: keyof typeof positions
 }
 
-// 확장 프로그램 렌더를 위해 사용하는 Portal Hook
-export function usePortal({ targetSelector, id, position = 'after', style }: UsePortalProps) {
-  const [div] = useState(() => {
-    const d = document.createElement('div')
-    if (id) {
-      d.id = id
-    }
-    if (style) {
-      Object.assign(d.style, style)
-    }
+export function usePortal({ id, target, position }: PortalOptions) {
+  const element = useElementTarget(target)
+  const container = useMemo(() => {
+    const div = document.createElement('div')
+    div.id = id
+    div.style.display = 'contents'
 
-    return d
-  })
+    return div
+  }, [id])
 
-  const [isAttached, setIsAttached] = useState(false)
-  const tgNode = useElementTarget(targetSelector ?? 'body')
+  useLayoutEffect(() => {
+    if (!element) return
 
-  useEffect(() => {
-    if (!tgNode) {
-      return
-    }
+    const attach = () => element.insertAdjacentElement(positions[position], container)
+    attach()
 
-    const positionMap: Record<InsertPositions, InsertPosition> = {
-      before: 'beforebegin',
-      prepend: 'afterbegin',
-      append: 'beforeend',
-      after: 'afterend',
-    }
+    const observer = new MutationObserver(() => {
+      if (element.isConnected && !container.isConnected) attach()
+    })
 
-    tgNode.insertAdjacentElement(positionMap[position], div)
-
-    // DOM 부착 결과를 반영한 다음 포털의 자식과 단축키를 활성화합니다.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setIsAttached(div.isConnected)
+    const parent = container.parentElement
+    if (parent) observer.observe(parent, { childList: true })
 
     return () => {
-      setIsAttached(false)
-      div.remove()
+      observer.disconnect()
+      container.remove()
     }
-  }, [tgNode, div, position])
+  }, [element, container, position])
 
-  return isAttached ? div : null
+  return element ? container : null
 }

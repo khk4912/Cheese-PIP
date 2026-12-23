@@ -1,33 +1,27 @@
 import { useOptions } from '@/hooks/useOptions'
-import { usePortal } from '@/hooks/usePortal'
-import ReactDOM from 'react-dom'
+import { useRecord } from '@/hooks/useRecord'
+import { Portal } from './Portal'
 import { RecordButton } from './record/RecordButton'
 import { ScreenshotButton } from './screenshot/ScreenshotButton'
 import { PipButton } from './pip/PipButton'
 
-function PlayerButtonsContainer({ children }: { children: React.ReactNode }) {
-  const portal = usePortal({
-    id: 'cheese-pip-player-buttons',
-    targetSelector: '.pzp-pc__bottom-buttons-right',
-    position: 'prepend',
-    style: { display: 'contents' },
-  })
-
-  return portal && ReactDOM.createPortal(children, portal)
-}
-
 export function PlayerButtonsRenderer() {
   const { options, isReady } = useOptions()
+  const { toggle, status } = useRecord()
 
-  if (!isReady) {
+  if (!isReady || !(options.rec || options.screenshot || options.pip)) {
     return null
   }
 
   return (
-    <PlayerButtonsContainer>
-      {options.rec && <RecordButton />}
+    <Portal
+      id="cheese-pip-player-buttons"
+      target=".pzp-pc__bottom-buttons-right"
+      position="prepend"
+    >
+      {options.rec && <RecordButton isRecording={status === 'recording'} onClick={toggle} />}
       {options.screenshot && <ScreenshotButton />}
       {options.pip && <PipButton />}
-    </PlayerButtonsContainer>
+    </Portal>
   )
 }

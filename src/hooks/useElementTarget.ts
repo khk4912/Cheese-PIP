@@ -1,26 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useElementTarget(selector: string) {
-  const [target, setTarget] = useState<Element | undefined>(undefined)
+  const find = useCallback(() => document.querySelector(selector), [selector])
+  const [target, setTarget] = useState<Element | null>(find)
+
   useEffect(() => {
-    if (target !== undefined) {
-      return
-    }
+    if (target) return
 
-    const interval = window.setInterval(() => {
-      const element = document.querySelector(selector)
-      if (element === null) {
-        return
+    const observer = new MutationObserver(() => {
+      if (find()) {
+        setTarget(find())
+        observer.disconnect()
       }
+    })
 
-      window.clearInterval(interval)
-      setTarget(element)
-    }, 100)
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['class'],
+    })
 
-    return () => {
-      window.clearInterval(interval)
-    }
-  }, [selector, target])
+    return () => observer.disconnect()
+  }, [target, find])
 
   return target
 }
