@@ -1,8 +1,11 @@
-import type { StreamInfo } from '@/types/record'
+export interface StreamInfo {
+  streamerName: string
+  streamTitle: string
+}
 
 export interface RecordResult {
+  id: string
   startedAt: number
   endedAt: number
-  blob: Blob
   streamInfo: StreamInfo
 }

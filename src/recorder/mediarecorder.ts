@@ -1,6 +1,7 @@
 import { getStreamInfo } from '@/utils/stream_info'
 import type { RecordResult } from './types'
 import type { Recorder, RecorderOptions } from './base'
+import { insertSink, type Sink } from './sink'
 
 export class MediaRecorderSession implements Recorder {
   private readonly video: HTMLVideoElement
@@ -20,7 +21,6 @@ export class MediaRecorderSession implements Recorder {
 
   async start() {
     if (this.recordSession) throw new Error('Recording has already been started.')
-
     this.recordSession = this.createSession()
 
     try {
@@ -46,6 +46,7 @@ export class MediaRecorderSession implements Recorder {
     }
 
     const releaseTracks = () => stream.getTracks().forEach(track => track.stop())
+    let sink: Sink | undefined
 
     try {
       const streamInfo = getStreamInfo(this.video.ownerDocument)
@@ -53,37 +54,41 @@ export class MediaRecorderSession implements Recorder {
         frameRate: { max: this.frameRate },
       })
 
-      const recorder = new MediaRecorder(stream)
-      const chunks: Blob[] = []
+      const id = crypto.randomUUID()
+      const activeSink = await insertSink(id)
+      sink = activeSink
+
+      const recorder = new MediaRecorder(stream) // TODO: preferMP4 존중
       const startedAt = performance.now()
+      let hasData = false
 
       const result = new Promise<RecordResult>((resolve, reject) => {
         recorder.ondataavailable = ({ data }) => {
-          if (data.size) chunks.push(data)
+          if (!data.size) return
+          hasData = true
+          activeSink.write(data)
         }
         recorder.onerror = event => console.error(event)
-        recorder.onstop = () => {
+        recorder.onstop = async () => {
+          const endedAt = performance.now()
           releaseTracks()
-
-          if (chunks.length) {
-            resolve({
-              blob: new Blob(chunks, { type: 'video/webm' }),
-              streamInfo,
-              startedAt,
-              endedAt: performance.now(),
-            })
-          } else {
-            reject(new Error('No data was recorded.'))
-          }
-
           this.onEnded()
+
+          try {
+            await activeSink.close()
+            if (!hasData) throw new Error('No data was recorded.')
+            resolve({ id, streamInfo, startedAt, endedAt })
+          } catch (error) {
+            reject(error)
+          }
         }
       })
 
-      recorder.start()
+      recorder.start(1000)
       return { recorder, result }
     } catch (error) {
       releaseTracks()
+      void sink?.close().catch(console.error)
       throw error
     }
   }
