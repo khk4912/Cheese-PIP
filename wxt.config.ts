@@ -20,8 +20,12 @@ export default defineConfig({
     permissions: ['storage', 'downloads'],
     web_accessible_resources: [
       {
-        resources: ['src/*', 'pages/*', 'assets/*', '*.html'],
+        resources: ['src/*', 'pages/*', 'assets/*'],
         matches: ['<all_urls>'],
+      },
+      {
+        resources: ['recorder-sink.html'],
+        matches: ['https://chzzk.naver.com/*'],
       },
     ],
     content_security_policy: {
